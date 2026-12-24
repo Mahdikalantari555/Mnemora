@@ -1,0 +1,31 @@
+schema: spec-driven
+
+context: |
+  Project: Mnemora — a local-first, model-independent memory service for AI agents.
+  Primary goal: useful persistent memory without requiring any LLM or network access.
+  Core runtime should be small, CPU-friendly, deterministic where possible, and usable as a library, CLI, and MCP server.
+  Python is the initial implementation language. Prefer Python standard library and SQLite for the core.
+  Optional capabilities must be isolated behind adapters and extras: ONNX embeddings, Cactus/Needle, Duckling, LLM providers, graph visualization, and external databases.
+  SQLite is the canonical source of truth. NetworkX and Neo4j must not be required for core memory operations.
+  MCP authorization must be enforced inside the server for every operation. Never trust agent identity or role supplied in tool arguments.
+  Preserve provenance, timestamps, review state, and namespace boundaries. New agent writes are not automatically trusted facts.
+  All network/model access is explicit opt-in. The default core must work with networking unavailable.
+  Existing repository content is a CortexKG-derived prototype, not proof that the target architecture is implemented.
+  RecaMem is an independent research project. Reuse only isolated, dependency-light algorithms that pass Mnemora's integration gates; do not import the full engine or RTU model stack.
+  Use OpenSpec changes for architectural work. Every implementation phase must include tests and evidence; blocked or unrun checks must never be reported as passed.
+
+rules:
+  proposal:
+    - State measurable outcomes, explicit non-goals, risks, and migration impact.
+    - Distinguish current repository behavior from proposed behavior.
+  design:
+    - Document core/optional dependency boundaries and offline behavior.
+    - Include security boundaries, failure modes, and data migration semantics.
+    - Treat SQLite as canonical storage unless evidence justifies a change.
+  specs:
+    - Use testable SHALL requirements and concrete Given/When/Then scenarios.
+    - Specify behavior when optional models or integrations are unavailable.
+  tasks:
+    - Break work into independently verifiable phases.
+    - Include negative, adversarial, concurrency, migration, and offline tests where relevant.
+    - Do not mark a task complete without test evidence.
