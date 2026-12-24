@@ -8,13 +8,6 @@ from pathlib import Path
 from mnemora import Database, MemoryService
 
 
-def process_append(path, index):
-    db = Database(path)
-    service = MemoryService(db)
-    service.append(f"process record {index}")
-    db.close()
-
-
 class ConcurrencyTests(unittest.TestCase):
     def test_threaded_writers_no_lost_audit(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -98,11 +91,22 @@ with db.transaction() as conn:
             db.close()
 
     def test_process_writers(self):
+        script = "from mnemora import Database, MemoryService; import sys; db=Database(sys.argv[1]); MemoryService(db).append('process record ' + sys.argv[2]); db.close()"
         with tempfile.TemporaryDirectory() as temp:
             path = str(Path(temp) / "db.sqlite3")
             db = Database(path)
-            with concurrent.futures.ProcessPoolExecutor(max_workers=4) as pool:
-                list(pool.map(process_append, [path] * 12, range(12)))
+            processes = [
+                subprocess.Popen(
+                    [sys.executable, "-c", script, path, str(index)],
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE,
+                    text=True,
+                )
+                for index in range(12)
+            ]
+            for process in processes:
+                _, stderr = process.communicate(timeout=30)
+                self.assertEqual(process.returncode, 0, stderr)
             with db.connect() as conn:
                 self.assertEqual(conn.execute("SELECT COUNT(*) FROM memories").fetchone()[0], 12)
                 self.assertEqual(

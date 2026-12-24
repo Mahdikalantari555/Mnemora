@@ -4,6 +4,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import closing
 from pathlib import Path
 
 from mnemora import Database, MemoryService, NotFoundError, SchemaError, ValidationError
@@ -174,6 +175,9 @@ class CoreTests(unittest.TestCase):
             fallback.close()
             db = Database(path)
             service = MemoryService(db)
+            if not db.fts_available:
+                db.close()
+                self.skipTest("SQLite FTS5 is unavailable on this build")
             self.assertTrue(service.search("original")["items"][0]["fts"])
             service.update(item["memory_id"], content="replacement index token")
             self.assertEqual(service.search("original")["items"], [])
@@ -193,7 +197,7 @@ class CoreTests(unittest.TestCase):
     def test_future_schema_refusal(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "future.sqlite3"
-            with sqlite3.connect(path) as conn:
+            with closing(sqlite3.connect(path)) as conn:
                 conn.execute("PRAGMA user_version=99")
             before = path.read_bytes()
             with self.assertRaises(SchemaError):
