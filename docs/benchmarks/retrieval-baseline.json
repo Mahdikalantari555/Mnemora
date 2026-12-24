@@ -1,0 +1,181 @@
+{
+  "corpus_sha256": "7ee456c7e3c052dbb96ee7f0f34b1af25c8aa9149d7b0401127065773605f00d",
+  "channel": "lexical",
+  "semantic": "blocked: no pinned MiniLM artifact provisioned",
+  "recall_at_5": 1.0,
+  "mrr": 1.0,
+  "ndcg_at_5": 1.0,
+  "rows": [
+    {
+      "query": "Acme",
+      "ranked": [
+        "en-1"
+      ],
+      "relevant": [
+        "en-1"
+      ],
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "ndcg_at_5": 1.0,
+      "latency_ms": 0.546
+    },
+    {
+      "query": "backup SQLite",
+      "ranked": [
+        "en-2",
+        "mix-2",
+        "mix-3"
+      ],
+      "relevant": [
+        "en-2",
+        "mix-2",
+        "mix-3"
+      ],
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "ndcg_at_5": 1.0,
+      "latency_ms": 0.485
+    },
+    {
+      "query": "reader",
+      "ranked": [
+        "mix-4",
+        "en-3"
+      ],
+      "relevant": [
+        "en-3",
+        "mix-4"
+      ],
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "ndcg_at_5": 1.0,
+      "latency_ms": 0.422
+    },
+    {
+      "query": "stdio",
+      "ranked": [
+        "en-4",
+        "mix-1"
+      ],
+      "relevant": [
+        "en-4",
+        "mix-1"
+      ],
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "ndcg_at_5": 1.0,
+      "latency_ms": 8.51
+    },
+    {
+      "query": "تهران",
+      "ranked": [
+        "fa-1"
+      ],
+      "relevant": [
+        "fa-1"
+      ],
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "ndcg_at_5": 1.0,
+      "latency_ms": 0.49
+    },
+    {
+      "query": "پشتیبان",
+      "ranked": [
+        "fa-2"
+      ],
+      "relevant": [
+        "fa-2"
+      ],
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "ndcg_at_5": 1.0,
+      "latency_ms": 0.358
+    },
+    {
+      "query": "خواننده",
+      "ranked": [
+        "fa-3"
+      ],
+      "relevant": [
+        "fa-3"
+      ],
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "ndcg_at_5": 1.0,
+      "latency_ms": 0.399
+    },
+    {
+      "query": "مدل زبانی",
+      "ranked": [
+        "fa-4"
+      ],
+      "relevant": [
+        "fa-4"
+      ],
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "ndcg_at_5": 1.0,
+      "latency_ms": 0.41
+    },
+    {
+      "query": "MCP عامل",
+      "ranked": [
+        "mix-1",
+        "en-4",
+        "fa-3"
+      ],
+      "relevant": [
+        "mix-1"
+      ],
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "ndcg_at_5": 1.0,
+      "latency_ms": 0.487
+    },
+    {
+      "query": "SQLite محلی",
+      "ranked": [
+        "mix-2",
+        "fa-4",
+        "en-2"
+      ],
+      "relevant": [
+        "mix-2"
+      ],
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "ndcg_at_5": 1.0,
+      "latency_ms": 0.456
+    },
+    {
+      "query": "Backup شب",
+      "ranked": [
+        "mix-3",
+        "en-2",
+        "fa-2"
+      ],
+      "relevant": [
+        "mix-3"
+      ],
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "ndcg_at_5": 1.0,
+      "latency_ms": 0.456
+    },
+    {
+      "query": "Agent reader",
+      "ranked": [
+        "mix-4",
+        "en-3"
+      ],
+      "relevant": [
+        "mix-4"
+      ],
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "ndcg_at_5": 1.0,
+      "latency_ms": 0.401
+    }
+  ]
+}

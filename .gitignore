@@ -11,3 +11,13 @@ logs/*.log
 packages/
 app_config.json
 graph_memory.json
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+backups/
+build/
+dist/
+.mypy_cache/

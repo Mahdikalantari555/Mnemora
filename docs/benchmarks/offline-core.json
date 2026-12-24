@@ -1,0 +1,54 @@
+{
+  "environment": {
+    "platform": "Linux-6.1.158+-x86_64-with-glibc2.36",
+    "machine": "x86_64",
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.60GHz",
+    "python": "3.11.2",
+    "sqlite": "3.40.1",
+    "mnemora": "0.1.0",
+    "fts5": true,
+    "model": null,
+    "iterations": 100
+  },
+  "results": [
+    {
+      "records": 1000,
+      "writes": 1000,
+      "write_ms": 3712.037,
+      "writes_per_second": 269.39,
+      "search_p50_ms": 1.225,
+      "search_p95_ms": 5.483,
+      "search_max_ms": 7.467,
+      "startup_ms": 11.86,
+      "rss_mb": 21.6,
+      "db_bytes": 1863680,
+      "dataset_sha256": "c79ec4ad0614f3573697067ada31e8c6ad98dc5334c87f6fcb2fda3fd37241c4"
+    },
+    {
+      "records": 10000,
+      "writes": 9000,
+      "write_ms": 30707.078,
+      "writes_per_second": 293.09,
+      "search_p50_ms": 1.746,
+      "search_p95_ms": 26.127,
+      "search_max_ms": 32.948,
+      "startup_ms": 3.649,
+      "rss_mb": 22.86,
+      "db_bytes": 17301504,
+      "dataset_sha256": "99144413911128b6cd10df6fb1eab83c967b2a0fa34c33e4f477a544b443e70c"
+    },
+    {
+      "records": 100000,
+      "writes": 90000,
+      "write_ms": 339213.156,
+      "writes_per_second": 265.32,
+      "search_p50_ms": 2.073,
+      "search_p95_ms": 220.809,
+      "search_max_ms": 262.605,
+      "startup_ms": 3.012,
+      "rss_mb": 23.55,
+      "db_bytes": 174317568,
+      "dataset_sha256": "759627c77a2c070c2498caf57ad0e43b6cc9de1dafad7e39097c94c806d2caf0"
+    }
+  ]
+}
