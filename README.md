@@ -6,7 +6,7 @@ Mnemora is being developed as a lightweight persistent memory service that agent
 
 > **Project status: architecture and implementation plan in progress.** The current repository is a CortexKG-derived prototype. The offline-first core, MCP authorization model, optional embedding adapters, and migration workflow described below are the target architecture, not a claim that they are already implemented.
 
-[فارسی](README.fa.md) · [OpenSpec implementation plan](openspec/changes/offline-agent-memory-platform/)
+[فارسی](README.fa.md) · [OpenSpec implementation plan](openspec/changes/offline-agent-memory-platform/) · [Current-state baseline](docs/architecture/current-state.md)
 
 ## Goals
 
@@ -76,6 +76,8 @@ Mnemora does not absorb other projects wholesale.
 ## Current repository status
 
 This repository began as a fork of [CortexKG](https://github.com/pooyaphoenix/CortexKG). The current snapshot includes a Streamlit UI, NetworkX graph services, JSON graph persistence, and an LLM-based extraction/chat path. Those components are a prototype and migration source; they are not yet the promised model-independent MCP memory platform.
+
+The [current-state baseline](docs/architecture/current-state.md) records the inspected code, dependency and CI gaps, and RecaMem integration constraints.
 
 The active implementation plan is tracked in OpenSpec:
 

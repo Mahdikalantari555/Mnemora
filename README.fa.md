@@ -8,7 +8,7 @@ Mnemora با هدف ساخت یک سرویس حافظه پایدار و سبک �
 
 > **وضعیت پروژه: در مرحله معماری و برنامه‌ریزی پیاده‌سازی.** مخزن فعلی از CortexKG فورک شده است. هسته آفلاین، مجوزهای MCP، مدل‌های Embedding اختیاری و مسیر مهاجرتی که در ادامه توضیح داده شده‌اند، معماری هدف هستند و نباید آن‌ها را قابلیت‌های پیاده‌سازی‌شده تلقی کرد.
 
-[English](README.md) · [برنامه OpenSpec](openspec/changes/offline-agent-memory-platform/)
+[English](README.md) · [برنامه OpenSpec](openspec/changes/offline-agent-memory-platform/) · [گزارش وضعیت فعلی مخزن](docs/architecture/current-state.md)
 
 ## اهداف
 
@@ -78,6 +78,8 @@ Agent مسئول درک زبان و استدلال است؛ Mnemora حافظه �
 ## وضعیت فعلی مخزن
 
 این مخزن ابتدا از [CortexKG](https://github.com/pooyaphoenix/CortexKG) فورک شده است. نسخه فعلی شامل رابط Streamlit، سرویس گراف NetworkX، ذخیره‌سازی JSON و مسیر استخراج/گفت‌وگوی وابسته به LLM است. این بخش‌ها نمونه اولیه و منبع مهاجرت‌اند؛ هنوز پلتفرم حافظه MCP و مستقل از مدل زبانی پیاده‌سازی نشده است.
+
+[گزارش وضعیت فعلی](docs/architecture/current-state.md) ساختار کد، وابستگی‌ها، شکاف‌های CI و محدودیت‌های ادغام RecaMem را ثبت می‌کند.
 
 برنامه پیاده‌سازی در OpenSpec نگهداری می‌شود:
 
