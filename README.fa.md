@@ -2,111 +2,106 @@
 
 # Mnemora
 
-**زیرساخت حافظه محلی، مستقل از مدل زبانی و قابل‌استفاده برای Agentها**
+**زیرساخت حافظه محلی و مستقل از مدل برای Agentها**
 
-Mnemora با هدف ساخت یک سرویس حافظه پایدار و سبک توسعه داده می‌شود که Agentهای مختلف بتوانند از طریق MCP یا API مستقیم از آن استفاده کنند. اصل طراحی ساده است: عملیات اصلی حافظه نباید به LLM، مدل Embedding، GPU، پایگاه داده میزبانی‌شده یا اتصال اینترنت وابسته باشد.
+Mnemora هسته‌ای تراکنشی بر پایه SQLite، API مستقیم Python، CLI و سرور اختیاری MCP روی stdio دارد. حافظه‌ها با منشأ و هویت Agent ذخیره می‌شوند، جست‌وجوی متنی بدون مدل فعال است و نوشته‌های غیرقابل‌اعتماد به‌صورت پیش‌فرض برای بازبینی باقی می‌مانند. برای عملیات اصلی به LLM، مدل Embedding، دیتابیس خارجی، GPU یا اینترنت نیاز نیست.
 
-> **وضعیت پروژه: در مرحله معماری و برنامه‌ریزی پیاده‌سازی.** مخزن فعلی از CortexKG فورک شده است. هسته آفلاین، مجوزهای MCP، مدل‌های Embedding اختیاری و مسیر مهاجرتی که در ادامه توضیح داده شده‌اند، معماری هدف هستند و نباید آن‌ها را قابلیت‌های پیاده‌سازی‌شده تلقی کرد.
+[English](README.md) · [تغییر OpenSpec](openspec/changes/offline-agent-memory-platform/) · [راهنمای MCP](docs/mcp.md) · [مهاجرت](docs/migration.md) · [عملیات و امنیت](docs/operations.md) · [تصمیم‌های ادغام](docs/decisions.md) · [بنچمارک](docs/benchmarks/README.md)
 
-[English](README.md) · [برنامه OpenSpec](openspec/changes/offline-agent-memory-platform/) · [گزارش وضعیت فعلی مخزن](docs/architecture/current-state.md)
+## شروع سریع
 
-## اهداف
+Python 3.11 یا جدیدتر کافی است. هسته هیچ وابستگی زمان‌اجرای اجباری ندارد.
 
-- **بدون نیاز به LLM:** ذخیره، خواندن، جست‌وجو و مدیریت حافظه با عملیات قطعی و مستقل.
-- **طراحی‌شده برای Agentها:** ارائه MCP استاندارد برای استفاده چند Agent از یک حافظه پایدار.
-- **حداقل سطح دسترسی:** هویت و namespace مستقل برای هر Agent؛ مجوز خواندن یا افزودن به معنی مجوز ویرایش یا حذف نیست.
-- **Local-first:** ذخیره‌سازی SQLite، اجرای مناسب CPU و بدون درخواست شبکه در حالت پیش‌فرض.
-- **هوشمندی مبتنی بر شواهد:** Embedding، Parser و مدل‌های کوچک فقط Adapter اختیاری هستند و وابستگی هسته نیستند.
-- **قابلیت انتقال داده:** Schema نسخه‌بندی‌شده، provenance، ورود و خروج JSON و مسیر مهاجرت امن از CortexKG.
-
-## معماری هدف
-
-```text
-Agentها
-   │
-   ▼
-MCP Server / Python API / CLI
-   │
-   ▼
-احراز هویت + کنترل دسترسی namespace + Audit
-   │
-   ▼
-سرویس‌های حافظه
-   ├── ورود داده و چرخه عمر قطعی
-   ├── جست‌وجوی متنی (همیشه فعال)
-   ├── جست‌وجوی معنایی اختیاری (ONNX)
-   ├── Parser و Extractorهای اختیاری
-   └── نمایش گراف و رابط مدیریتی اختیاری
-   │
-   ▼
-SQLite به‌عنوان منبع اصلی داده
+```bash
+python -m pip install -e .
+python -m mnemora init --db ./memory.sqlite3
+python -m mnemora append 'Alice works at Acme' --db ./memory.sqlite3
+python -m mnemora search Alice --db ./memory.sqlite3
+python -m mnemora status --db ./memory.sqlite3
 ```
 
-Agent مسئول درک زبان و استدلال است؛ Mnemora حافظه پایدار، قابل‌ردیابی و قابل‌جست‌وجو فراهم می‌کند. LLM اختیاری می‌تواند در پیشنهاد ساختار حافظه کمک کند، اما برای اجرای سرویس حافظه ضروری نیست.
+مسیر پیش‌فرض دیتابیس `~/.local/share/mnemora/memory.sqlite3` است؛ با `MNEMORA_DB` یا `--db` قابل تغییر است. هویت محلی اولیه `owner` است و برای هسته به کلید API نیاز نیست.
 
-## سطوح قابلیت
+## API مستقیم
 
-| سطح | قابلیت‌ها | نیازمندی |
-|---|---|---|
-| هسته آفلاین | ذخیره‌سازی، جست‌وجوی متنی، provenance، چرخه عمر، ورود و خروج داده | بدون مدل و اینترنت |
-| معنایی اختیاری | بردارها و جست‌وجوی ترکیبی | مدل ONNX با نصب صریح |
-| استخراج اختیاری | کمک به استخراج ساختاریافته | Adapter اعتبارسنجی‌شده Needle/Cactus |
-| پردازش ساختاریافته | تاریخ، زمان و کمیت‌ها | Ruleهای داخلی؛ Duckling اختیاری |
-| LLM اختیاری | رفع ابهام و پیشنهاد استخراج | تنظیم صریح Provider |
-| رابط Agent | ابزارهای MCP و مجوزهای مستقل | MCP extra و Credential |
+```python
+from mnemora import Database, MemoryService
 
-## مدل امنیتی
+with Database("./memory.sqlite3") as db:
+    owner = MemoryService(db)
+    memory = owner.append("یادداشت آزمایشی", source_ref="conversation:42")
+    print(owner.read(memory["memory_id"]))
+    print(owner.search("آزمایشی")["items"])
+```
 
-- هر Agent هویت مدیریت‌شده توسط سرور و مجوز namespace مشخص دارد.
-- کنترل دسترسی در خود Mnemora اعمال می‌شود، نه در Prompt یا توضیحات ابزار.
-- مجوزهای Reader، Writer، Curator و Owner مستقل‌اند.
-- Writer فقط در صورت داشتن مجوز می‌تواند حافظه جدید اضافه کند؛ اما نمی‌تواند حافظه تأییدشده را بی‌اجازه تغییر دهد یا حذف کند.
-- داده جدید و نامطمئن Agent دارای provenance است و می‌تواند در وضعیت Pending باقی بماند.
-- عملیات مخرب و مدیریت Agentها به‌صورت پیش‌فرض مخصوص Owner است.
-- تغییرات ثبت Audit می‌شوند و Credential لغوشده باید بلافاصله بی‌اعتبار شود.
+## MCP
 
-## سیاست ادغام پروژه‌های دیگر
+```bash
+python -m pip install -e '.[mcp]'
+python -m mnemora namespace create team --db ./memory.sqlite3
+python -m mnemora agent create reader-a --role reader --namespace team --db ./memory.sqlite3
+python -m mnemora agent create writer-b --role writer --namespace team --db ./memory.sqlite3
+python -m mnemora serve --db ./memory.sqlite3
+```
 
-قرار نیست پروژه‌های دیگر را بدون ارزیابی وارد Mnemora کنیم.
+توکن فقط یک بار نمایش داده می‌شود؛ آن را در محیط Client با نام `MNEMORA_CREDENTIAL` نگه دارید و در مخزن Commit نکنید. سرور از SDK رسمی MCP استفاده می‌کند و stdout فقط برای پروتکل است. نمونه دو Agent در [راهنمای MCP](docs/mcp.md) موجود است.
 
-- **RecaMem:** الگوریتم‌ها جداگانه بررسی می‌شوند. کل موتور PyTorch، RTU و آموزش مدل وارد هسته پیش‌فرض نمی‌شود. هر الگوریتم باید تست مستقل، مقایسه با خط پایه Mnemora و اندازه‌گیری منابع را بگذراند.
-- **MiniLM ONNX:** گزینه‌ای برای جست‌وجوی معنایی اختیاری است. اندازه واقعی فایل، checksum، کیفیت انگلیسی و فارسی، تأخیر و حافظه مصرفی باید اندازه‌گیری شود.
-- **Cactus / Needle:** گزینه استخراج محلی و اختیاری است. اجرای آفلاین، اعتبار خروجی ساختاریافته، بهبود کیفیت و هزینه اجرایی باید اثبات شود.
-- **Duckling:** Parser اختیاری برای Dimensionهای مشخص است، نه موتور عمومی استخراج Entity و Relation.
-- **NetworkX / Neo4j:** ابزار نمایش یا Adapter گراف هستند، نه الزام ذخیره‌سازی اصلی.
+## قابلیت‌های پیاده‌سازی‌شده
 
-## وضعیت فعلی مخزن
+- SQLite نسخه ۱، WAL، Foreign Key، تراکنش صریح، زمان انتظار محدود، رد نسخه آینده Schema، پشتیبان‌گیری/بازیابی و بررسی یکپارچگی.
+- قراردادهای نسخه‌بندی‌شده حافظه، Entity و Relation؛ منشأ، زمان UTC، metadata، وضعیت بازبینی و کلید idempotency.
+- جداسازی namespace و نقش‌های reader، writer، curator و owner؛ توکن هش‌شده، انقضا، چرخش و لغو؛ Audit فقط‌افزایشی.
+- Ruleهای قطعی انگلیسی و فارسی با span و شواهد؛ تاریخ ISO، عدد، کمیت و مدت؛ حفظ متن خام اگر قاعده‌ای تشخیص ندهد.
+- FTS5/BM25 در صورت موجود بودن و fallback قطعی در نبود آن؛ جست‌وجوی ID و Alias؛ فیلتر و امتیازهای قابل توضیح.
+- پیشنهاد تکرار و تناقض بدون بازنویسی خودکار؛ وضعیت pending پیش‌فرض؛ بازبینی، بایگانی و حذف فیزیکی فقط برای owner.
+- بررسی و dry-run مهاجرت CortexKG، import تکرارناپذیر، backup قبل از اعمال، گزارش خطا/تبدیل و export/import بومی.
+- CLI، API Python، MCP stdio و رابط مدیریتی اختیاری Streamlit که همگی از یک سرویس استفاده می‌کنند.
+- تست آفلاین، امنیت/RBAC، مهاجرت، هم‌زمانی و بنچمارک ۱هزار، ۱۰هزار و ۱۰۰هزار رکورد.
 
-این مخزن ابتدا از [CortexKG](https://github.com/pooyaphoenix/CortexKG) فورک شده است. نسخه فعلی شامل رابط Streamlit، سرویس گراف NetworkX، ذخیره‌سازی JSON و مسیر استخراج/گفت‌وگوی وابسته به LLM است. این بخش‌ها نمونه اولیه و منبع مهاجرت‌اند؛ هنوز پلتفرم حافظه MCP و مستقل از مدل زبانی پیاده‌سازی نشده است.
+## قابلیت‌های اختیاری
 
-[گزارش وضعیت فعلی](docs/architecture/current-state.md) ساختار کد، وابستگی‌ها، شکاف‌های CI و محدودیت‌های ادغام RecaMem را ثبت می‌کند.
+| قابلیت | وضعیت |
+|---|---|
+| MCP | پیاده‌سازی‌شده با SDK رسمی؛ `.[mcp]` |
+| ONNX CPU | Adapter و نصب صریح فایل محلی با SHA-256؛ `.[onnx]`. فایل MiniLM همراه پروژه نیست و کیفیت آن ادعا نشده است. |
+| جست‌وجوی ترکیبی | RRF قطعی؛ اگر semantic در دسترس نباشد، lexical ادامه می‌دهد. |
+| Duckling | Adapter HTTP اختیاری با `MNEMORA_DUCKLING_URL`؛ در خطا به Rule داخلی برمی‌گردد. پشتیبانی فارسی ادعا نمی‌شود. |
+| LLM | Endpoint سازگار با OpenAI فقط با تنظیم صریح؛ خروجی Proposal است و پیش‌فرض خاموش است. |
+| Cactus / Needle | فعال نشده؛ دانلود خودکار موتور/وزن در اولین اجرا و نبود شواهد آفلاین/کیفیت/منابع. |
+| RecaMem | موتور کامل و RTU وارد نشده؛ تصمیم‌ها در سند جدا ثبت شده‌اند. |
+| HTTP MCP | عرضه نشده؛ فقط stdio. |
+| UI | اختیاری `.[ui]`؛ `python -m mnemora ui`؛ پیش‌فرض loopback. |
 
-برنامه پیاده‌سازی در OpenSpec نگهداری می‌شود:
+## مهاجرت و عملیات
 
-- [پیشنهاد پروژه](openspec/changes/offline-agent-memory-platform/proposal.md)
-- [معماری و تصمیمات](openspec/changes/offline-agent-memory-platform/design.md)
-- [نیازمندی‌ها](openspec/changes/offline-agent-memory-platform/specs/)
-- [مراحل پیاده‌سازی و آزمون‌ها](openspec/changes/offline-agent-memory-platform/tasks.md)
+```bash
+python -m mnemora inspect graph_memory.json --db ./memory.sqlite3
+python -m mnemora import graph_memory.json --dry-run --db ./memory.sqlite3
+python -m mnemora import graph_memory.json --db ./memory.sqlite3
+python -m mnemora export memory.json --db ./memory.sqlite3
+python -m mnemora backup backup.sqlite3 --db ./memory.sqlite3
+python -m mnemora restore backup.sqlite3 --db ./memory.sqlite3
+```
 
-تمام وظایف فعلاً در وضعیت برنامه‌ریزی هستند. وجود این مستندات به معنی پیاده‌سازی یا موفقیت آزمون‌ها نیست.
+فایل اصلی تغییر نمی‌کند. مسیر import به `--import-root` محدود است (پیش‌فرض `.`). راهنمای کامل در [مهاجرت](docs/migration.md) و [عملیات](docs/operations.md) است.
 
-## شروع سریع در آینده
+## تست و توسعه
 
-راهنمای نصب نهایی پس از پیاده‌سازی و آزمون CLI و MCP منتشر می‌شود. تا آن زمان، برنامه Streamlit به‌ارث‌رسیده از پروژه قبلی صرفاً نمونه اولیه است و مسیر نهایی استفاده از Mnemora محسوب نمی‌شود.
+```bash
+python -m pip install -e '.[dev,mcp,onnx]'
+python -m unittest discover -s tests -v
+python -m pytest -q
+ruff check mnemora tests scripts
+ruff format --check mnemora tests scripts
+mypy mnemora --ignore-missing-imports
+npx --yes @fission-ai/openspec@2.4.2 validate offline-agent-memory-platform --strict
+python -m scripts.benchmark --output docs/benchmarks/offline-core.json
+```
 
-## اصول توسعه
-
-۱. عملیات اصلی باید با قطع اینترنت کار کند.
-۲. وابستگی‌های اختیاری فقط از طریق Adapter و بارگذاری تنبل استفاده شوند.
-۳. نبود مدل نباید باعث اجرای Mock یا دانلود خودکار شود.
-۴. SQLite منبع اصلی داده است و نمایش گراف صرفاً Projection محسوب می‌شود.
-۵. هر حافظه باید provenance و namespace مشخص داشته باشد.
-۶. هر تغییر باید مجاز و قابل Audit باشد.
-۷. هیچ ادغامی از پروژه‌های دیگر بدون شواهد قابل‌بازتولید پذیرفته نیست.
-۸. مستندات باید قابلیت‌های پیاده‌سازی‌شده، اختیاری، آزمایشی، مسدودشده و برنامه‌ریزی‌شده را از هم جدا کنند.
+تست هسته بدون بسته اختیاری اجرا می‌شود و تست‌های اختیاری ناموجود به‌صورت skip گزارش می‌شوند. UI قدیمی CortexKG برای مرجع مهاجرت در `app/legacy_app.py` باقی مانده و مسیر پیش‌فرض نیست. [گزارش baseline](docs/architecture/current-state.md) وضعیت نمونه اولیه قبلی است، نه ادعای قابلیت فعلی.
 
 ## مجوز
 
-فایل License به‌ارث‌رسیده از پروژه مبدأ حفظ شده است. پیش از فعال‌سازی هر Dependency یا مدل اختیاری، مجوز آن نیز باید بررسی شود.
+MIT؛ [LICENSE](LICENSE). مجوز وابستگی‌ها و مدل‌های اختیاری در [تصمیم‌های ادغام](docs/decisions.md) ثبت شده است.
 
 </div>

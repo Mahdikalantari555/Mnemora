@@ -1,36 +1,22 @@
 services:
-  cortexkg:
-    build: .
-    container_name: cortexkg
+  mnemora:
+    build:
+      context: .
+      args:
+        MNEMORA_EXTRAS: "mcp,ui"
+    container_name: mnemora
+    command: ["streamlit", "run", "/app/mnemora/ui.py", "--server.port=8501", "--server.address=0.0.0.0", "--server.headless=true"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8501/_stcore/health')"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
     ports:
-      - "8501:8501"
+      - "127.0.0.1:8501:8501"
     volumes:
-      # Persists app_config.json, the saved knowledge graph, and graph.html
-      # across restarts/rebuilds — remove the volume to reset to defaults.
-      - cortexkg_data:/data
-    extra_hosts:
-      # Lets "host.docker.internal" resolve on Linux too (Docker Desktop on
-      # Mac/Windows already supports it natively). In the app's sidebar,
-      # set Ollama (Local) Base URL to "http://host.docker.internal:11434"
-      # to reach an Ollama install running on your host machine —
-      # "localhost" from inside the container means the container itself.
-      - "host.docker.internal:host-gateway"
+      - mnemora_data:/data
     restart: unless-stopped
 
-  # Optional: run Ollama in its own container instead of relying on the
-  # host. Uncomment this service and the `ollama_data` volume below, then
-  # set Base URL in CortexKG's sidebar to "http://ollama:11434" — services
-  # on the same Compose network reach each other by service name.
-  #
-  # ollama:
-  #   image: ollama/ollama
-  #   container_name: ollama
-  #   ports:
-  #     - "11434:11434"
-  #   volumes:
-  #     - ollama_data:/root/.ollama
-  #   restart: unless-stopped
-
 volumes:
-  cortexkg_data:
-  # ollama_data:
+  mnemora_data:

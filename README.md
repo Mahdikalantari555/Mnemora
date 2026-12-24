@@ -2,107 +2,109 @@
 
 **Local-first, model-independent memory infrastructure for AI agents.**
 
-Mnemora is being developed as a lightweight persistent memory service that agents can use through MCP or a direct API. Its core design goal is simple: memory must remain useful without a large language model, embedding model, GPU, hosted database, or network connection.
+Mnemora provides a transactional SQLite memory core, a direct Python API, a CLI and an optional standards-compliant MCP stdio server. It stores attributable observations, facts, entities and directed relations; searches lexically without models; and keeps untrusted writes pending for review. No LLM, embedding model, external database, GPU or network connection is required for core operations.
 
-> **Project status: architecture and implementation plan in progress.** The current repository is a CortexKG-derived prototype. The offline-first core, MCP authorization model, optional embedding adapters, and migration workflow described below are the target architecture, not a claim that they are already implemented.
+[فارسی](README.fa.md) · [OpenSpec change](openspec/changes/offline-agent-memory-platform/) · [MCP setup](docs/mcp.md) · [Migration](docs/migration.md) · [Operations and threat model](docs/operations.md) · [Integration decisions](docs/decisions.md) · [Benchmarks](docs/benchmarks/README.md)
 
-[فارسی](README.fa.md) · [OpenSpec implementation plan](openspec/changes/offline-agent-memory-platform/) · [Current-state baseline](docs/architecture/current-state.md)
+## Quick start
 
-## Goals
+Python 3.11+; SQLite is supplied by Python. The core has **zero runtime dependencies**.
 
-- **No LLM required:** store, read, search, and manage memory with deterministic core operations.
-- **Agent-native:** expose a stable MCP interface so multiple agents can share a persistent memory service.
-- **Least privilege:** isolate agents by identity and namespace. Ordinary agents receive only explicitly granted permissions; read/append does not imply update/delete.
-- **Local-first:** SQLite-backed storage, CPU-friendly operation, and no implicit network calls.
-- **Evidence-based intelligence:** embeddings, parsers, and small models are optional adapters, never core dependencies.
-- **Portable data:** versioned schemas, provenance, JSON export/import, and a safe CortexKG migration path.
-
-## Target architecture
-
-```text
-Agent clients
-    │
-    ▼
-MCP server / Python API / CLI
-    │
-    ▼
-Authentication + namespace authorization + audit
-    │
-    ▼
-Memory application services
-    ├── deterministic ingestion and lifecycle
-    ├── lexical retrieval (always available)
-    ├── optional semantic retrieval (ONNX)
-    ├── optional parser/extractor adapters
-    └── optional graph projection / management UI
-    │
-    ▼
-SQLite canonical store
+```bash
+python -m pip install -e .
+python -m mnemora init --db ./memory.sqlite3
+python -m mnemora append 'Alice works at Acme' --db ./memory.sqlite3
+python -m mnemora search Alice --db ./memory.sqlite3
+python -m mnemora status --db ./memory.sqlite3
 ```
 
-The agent supplies language understanding and reasoning. Mnemora supplies durable, attributable, searchable memory. An optional LLM may help propose structured memories, but it is never required to run the memory service.
+The default database is `~/.local/share/mnemora/memory.sqlite3` (override with `MNEMORA_DB` or `--db`). The bootstrap local owner is `owner`; no API key is needed. Use credentials for agents and never expose the owner credential to an untrusted process.
 
-## Capability tiers
+### Python API
 
-| Tier | Capabilities | Requirement |
-|---|---|---|
-| Core offline | Persistence, lexical search, provenance, lifecycle, import/export | No model or network |
-| Optional semantic | Dense vectors and hybrid retrieval | Explicitly installed ONNX model |
-| Optional extraction | Structured extraction assistance | Validated Needle/Cactus adapter |
-| Optional parsing | Date/time and quantity dimensions | Built-in rules; Duckling adapter optional |
-| Optional LLM | Ambiguity resolution and extraction proposals | Explicit provider configuration |
-| Agent interface | MCP tools and per-agent permissions | MCP extra and credentials |
+```python
+from mnemora import Database, MemoryService
 
-## Security model
+with Database("./memory.sqlite3") as db:
+    owner = MemoryService(db)
+    memory = owner.append("Alice works at Acme", source_ref="conversation:42")
+    print(owner.read(memory["memory_id"]))
+    print(owner.search("Alice")["items"])
+```
 
-- Every agent has a server-managed identity and explicit namespace grants.
-- Authorization is enforced by Mnemora, not by the agent prompt or tool description.
-- Reader, writer, curator, and owner permissions are distinct.
-- A writer may append only when granted; it cannot silently rewrite or delete accepted memories.
-- New or uncertain agent submissions retain provenance and can remain pending review.
-- Destructive operations and agent administration are owner-only by default.
-- Mutations are audited. Revoked credentials must stop working immediately.
+### MCP stdio
 
-## Integration policy
+```bash
+python -m pip install -e '.[mcp]'
+python -m mnemora serve --db ./memory.sqlite3
+```
 
-Mnemora does not absorb other projects wholesale.
+Provision separate credentials and namespace grants before connecting agents:
 
-- **RecaMem:** candidate algorithms are evaluated individually. The full PyTorch/RTU/model-training stack is not part of the default core. An algorithm is accepted only after isolated correctness tests, ablation against the Mnemora baseline, and resource measurements.
-- **MiniLM ONNX:** an optional semantic-retrieval candidate. Exact model size, artifact checksum, English/Persian quality, latency, and memory use must be measured before making a default recommendation.
-- **Cactus / Needle:** optional local extraction candidate. It must demonstrate offline operation, valid structured output, quality gains, and acceptable footprint.
-- **Duckling:** optional structured parser for supported dimensions, not a general entity/relation engine.
-- **NetworkX / Neo4j:** visualization or external graph adapters, not mandatory canonical storage.
+```bash
+python -m mnemora namespace create team --db ./memory.sqlite3
+python -m mnemora agent create reader-a --role reader --namespace team --db ./memory.sqlite3
+python -m mnemora agent create writer-b --role writer --namespace team --db ./memory.sqlite3
+```
 
-## Current repository status
+`agent create` prints the token once. Store it in the client's environment as `MNEMORA_CREDENTIAL`; do not commit it. The MCP server uses the official Python SDK and reserves stdout for protocol frames. See [MCP setup](docs/mcp.md) for schemas and two-agent examples.
 
-This repository began as a fork of [CortexKG](https://github.com/pooyaphoenix/CortexKG). The current snapshot includes a Streamlit UI, NetworkX graph services, JSON graph persistence, and an LLM-based extraction/chat path. Those components are a prototype and migration source; they are not yet the promised model-independent MCP memory platform.
+## Implemented
 
-The [current-state baseline](docs/architecture/current-state.md) records the inspected code, dependency and CI gaps, and RecaMem integration constraints.
+- SQLite schema v1, WAL, foreign keys, busy timeout, explicit transactions, future-schema refusal, backup/restore and integrity checks.
+- Versioned memory contracts: observations, facts, entities, relations, preferences, events and notes; provenance, UTC timestamps, metadata, status and idempotency keys.
+- Namespace isolation and server-managed reader, writer, curator and owner identities; hashed credentials, expiry, rotation and revocation; append-only audit.
+- Deterministic English/Persian rules with source spans, ISO dates, numbers, quantities and durations; raw text is retained when no rule matches.
+- FTS5/BM25 when available; deterministic lexical fallback when absent; exact ID and alias lookup; filters and explainable channel scores.
+- Duplicate and contradiction proposals; pending writes by default; explicit review, archive and owner-only update/physical deletion.
+- CortexKG node-link JSON inspection, dry-run, idempotent import, backup before apply, loss report and native export/import.
+- CLI, Python API, MCP stdio and an optional Streamlit management client over the same service.
+- Offline tests, RBAC/security tests, migration tests, concurrency/process tests, and reproducible 1k/10k/100k benchmarks.
 
-The active implementation plan is tracked in OpenSpec:
+## Optional and gated capabilities
 
-- [Proposal](openspec/changes/offline-agent-memory-platform/proposal.md)
-- [Architecture and decisions](openspec/changes/offline-agent-memory-platform/design.md)
-- [Requirements](openspec/changes/offline-agent-memory-platform/specs/)
-- [Phased implementation and verification tasks](openspec/changes/offline-agent-memory-platform/tasks.md)
+| Capability | Status |
+|---|---|
+| MCP | Implemented with the official SDK; install `.[mcp]`. |
+| ONNX CPU embeddings | Adapter and explicit checksum-verified local provisioning implemented; `.[onnx]`. No MiniLM artifact is bundled or claimed as evaluated. |
+| Hybrid retrieval | Deterministic reciprocal-rank fusion; lexical fallback when semantic capability is unavailable. |
+| Duckling | Optional HTTP adapter; explicit `MNEMORA_DUCKLING_URL`; built-in fallback on failure. Persian support is not claimed. |
+| LLM extraction | Explicit OpenAI-compatible endpoint; proposals only, disabled by default. |
+| Cactus / Needle | Not enabled: upstream downloads engine/weights on first use; no offline/quality/resource evidence accepted. |
+| RecaMem | Full engine/RTU excluded; no algorithm vendored. Candidate decisions are recorded separately. |
+| Streamable HTTP | Not shipped; stdio is the only MCP transport in this release. |
+| UI | Optional `.[ui]`; `python -m mnemora ui`; loopback by default. |
 
-All tasks are currently planned. No implementation or test completion is implied by these documents.
+See [integration decisions](docs/decisions.md) for evidence and rejection criteria. Missing adapters are reported as unavailable; production never substitutes mock vectors.
 
-## Intended quick start
+## Migration and operations
 
-The final quick start will be documented after the core CLI and MCP server are implemented and tested. Until then, the inherited Streamlit application should be treated as the original prototype, not as the target Mnemora setup.
+```bash
+python -m mnemora inspect graph_memory.json --db ./memory.sqlite3
+python -m mnemora import graph_memory.json --dry-run --db ./memory.sqlite3
+python -m mnemora import graph_memory.json --db ./memory.sqlite3
+python -m mnemora export memory.json --db ./memory.sqlite3
+python -m mnemora backup backup.sqlite3 --db ./memory.sqlite3
+python -m mnemora restore backup.sqlite3 --db ./memory.sqlite3
+```
 
-## Development principles
+The original file is never modified. Import paths are confined to `--import-root` (default `.`); use an explicit root for files elsewhere. See [migration](docs/migration.md) and [operations](docs/operations.md).
 
-1. Core operations must work with network access disabled.
-2. Optional packages are lazy-loaded and isolated behind adapters.
-3. Missing model files never trigger silent mock behavior or automatic downloads.
-4. SQLite is the canonical source of truth; graph views are projections.
-5. Every memory has provenance and namespace ownership.
-6. Every mutation is authorized and auditable.
-7. No sibling-project integration is accepted without reproducible evidence.
-8. Documentation must distinguish implemented, optional, experimental, blocked, and planned capabilities.
+## Development and verification
+
+```bash
+python -m pip install -e '.[dev,mcp,onnx]'
+python -m unittest discover -s tests -v
+python -m pytest -q
+ruff check mnemora tests scripts
+ruff format --check mnemora tests scripts
+mypy mnemora --ignore-missing-imports
+npx --yes @fission-ai/openspec@2.4.2 validate offline-agent-memory-platform --strict
+python -m scripts.benchmark --output docs/benchmarks/offline-core.json
+```
+
+Core tests run without optional packages; optional tests report skips explicitly. The legacy CortexKG UI is retained at `app/legacy_app.py` for migration reference and is not the default. The [baseline inventory](docs/architecture/current-state.md) describes the inherited prototype, not current Mnemora capabilities.
 
 ## License
 
-The inherited license file is retained from the upstream project. Review dependency and model licenses before enabling optional integrations.
+MIT. See [LICENSE](LICENSE). Optional dependency and model licenses are recorded in [integration decisions](docs/decisions.md).

@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "description": "Fixed lexical baseline: English, Persian and mixed-language; no model claims.",
+  "documents": [
+    {"id": "en-1", "text": "Alice works at Acme and leads the platform team."},
+    {"id": "en-2", "text": "The backup runs every night and stores SQLite snapshots."},
+    {"id": "en-3", "text": "A reader may search memories but cannot append."},
+    {"id": "en-4", "text": "MCP stdio reserves stdout for protocol frames."},
+    {"id": "fa-1", "text": "آلیس در تهران زندگی می‌کند."},
+    {"id": "fa-2", "text": "نسخه پشتیبان هر شب از پایگاه داده گرفته می‌شود."},
+    {"id": "fa-3", "text": "عامل خواننده فقط مجوز جست‌وجو دارد."},
+    {"id": "fa-4", "text": "حافظه محلی بدون مدل زبانی کار می‌کند."},
+    {"id": "mix-1", "text": "MCP برای عامل‌ها از stdio استفاده می‌کند."},
+    {"id": "mix-2", "text": "SQLite در فضای محلی ذخیره می‌شود."},
+    {"id": "mix-3", "text": "نسخه Backup هر شب ساخته می‌شود."},
+    {"id": "mix-4", "text": "Agent با نقش reader فقط خواندن دارد."}
+  ],
+  "queries": [
+    {"query": "Acme", "relevant": ["en-1"]},
+    {"query": "backup SQLite", "relevant": ["en-2", "mix-2", "mix-3"]},
+    {"query": "reader", "relevant": ["en-3", "mix-4"]},
+    {"query": "stdio", "relevant": ["en-4", "mix-1"]},
+    {"query": "تهران", "relevant": ["fa-1"]},
+    {"query": "پشتیبان", "relevant": ["fa-2"]},
+    {"query": "خواننده", "relevant": ["fa-3"]},
+    {"query": "مدل زبانی", "relevant": ["fa-4"]},
+    {"query": "MCP عامل", "relevant": ["mix-1"]},
+    {"query": "SQLite محلی", "relevant": ["mix-2"]},
+    {"query": "Backup شب", "relevant": ["mix-3"]},
+    {"query": "Agent reader", "relevant": ["mix-4"]}
+  ]
+}

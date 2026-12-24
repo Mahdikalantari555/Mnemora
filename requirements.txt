@@ -1,10 +1,2 @@
-ollama
-networkx
-pyvis
-pydantic
-streamlit
-langchain
-langchain-openai
-langchain-google-genai
-langchain-ollama
-neo4j>=5.0
+# Core is dependency-free. Install optional capabilities with pyproject extras.
+.

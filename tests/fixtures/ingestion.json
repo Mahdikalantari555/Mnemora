@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "description": "Fixed deterministic extraction cases; negatives and ambiguity remain raw observations.",
+  "cases": [
+    {"text": "Alice works at Acme", "locale": "en", "rules": ["en.relation.v1"], "kinds": ["relation"]},
+    {"text": "date 2026-12-24 amount: 42 and 3 days", "locale": "en", "rules": ["builtin.date.iso.v1", "en.number.explicit.v1", "builtin.quantity.v1"], "kinds": ["date", "number", "duration"]},
+    {"text": "آلیس در تهران زندگی می‌کند", "locale": "fa", "rules": ["fa.relation.v1"], "kinds": ["relation"]},
+    {"text": "تعداد: ۱۲ و ۳ روز", "locale": "fa", "rules": ["builtin.quantity.v1", "fa.number.explicit.v1"], "kinds": ["duration", "number"]},
+    {"text": "Ali در تهران زندگی می‌کند", "locale": "fa", "rules": ["fa.relation.v1"], "kinds": ["relation"]},
+    {"text": "MCP برای عامل‌ها از stdio استفاده می‌کند", "locale": "fa", "rules": [], "kinds": [], "unresolved": ["no_supported_pattern"]},
+    {"text": "Alice may work at Acme", "locale": "en", "rules": [], "kinds": [], "unresolved": ["no_supported_pattern"]},
+    {"text": "date 2026-02-30", "locale": "en", "rules": [], "kinds": [], "unresolved": ["invalid_iso_date", "no_supported_pattern"]},
+    {"text": "amount: invalid", "locale": "en", "rules": [], "kinds": [], "unresolved": ["no_supported_pattern"]},
+    {"text": "یک متن نامشخص 🌱", "locale": "fa", "rules": [], "kinds": [], "unresolved": ["no_supported_pattern"]}
+  ]
+}

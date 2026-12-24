@@ -1,0 +1,1 @@
+"""SQLite canonical persistence."""
