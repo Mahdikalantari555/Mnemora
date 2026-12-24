@@ -119,7 +119,7 @@ Status legend: [ ] planned, [x] completed with evidence, [!] blocked. All tasks 
 - [x] 8.3 Add offline network-denial tests and dependency-import boundary checks.
 - [x] 8.4 Run full unit, integration, security, property, migration, concurrency, and stress suites.
 - [x] 8.5 Run 1k/10k/100k benchmarks and publish reproducible raw results.
-- [ ] 8.6 Test fresh installation on Linux, Windows, and macOS CPU-only environments. CI matrix configured; Linux verified locally, Windows/macOS await GitHub Actions evidence.
+- [ ] 8.6 Test fresh installation on Linux, Windows, and macOS CPU-only environments. Linux and Windows 3.11/3.12 passed in GitHub Actions; macOS jobs were queued without a runner at the last check.
 - [x] 8.7 Audit license and attribution for every adopted dependency, model artifact, and extracted algorithm. Direct dependency licenses recorded; no production model or RecaMem algorithm adopted.
 - [x] 8.8 Update README and Persian README with verified features only; distinguish implemented, optional, experimental, and planned capabilities.
 - [x] 8.9 Produce release checklist, migration guide, MCP agent setup guide, threat model, and troubleshooting documentation.

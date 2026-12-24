@@ -22,4 +22,4 @@
 
 ## CI and platform evidence
 
-CI is configured for core-only Python 3.11/3.12 on Linux, Windows and macOS, plus MCP/quality and optional ONNX jobs. Local verification is reported separately from GitHub Actions status; do not claim a platform passed until its job completes.
+CI is configured for core-only Python 3.11/3.12 on Linux, Windows and macOS, plus MCP/quality and optional ONNX jobs. Linux and Windows 3.11/3.12 passed in GitHub Actions; macOS jobs were queued without a runner at the last check. Local verification is reported separately from GitHub Actions status; do not claim a platform passed until its job completes.
